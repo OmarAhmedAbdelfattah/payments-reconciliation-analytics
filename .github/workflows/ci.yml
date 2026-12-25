@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      warehouse:
+        image: postgres:16
+        env:
+          POSTGRES_USER: warehouse
+          POSTGRES_PASSWORD: warehouse
+          POSTGRES_DB: warehouse
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U warehouse" --health-interval 5s --health-retries 10
+      backoffice:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: backoffice
+          MYSQL_USER: backoffice
+          MYSQL_PASSWORD: backoffice
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -uroot -proot" --health-interval 5s --health-retries 20
+
+    env:
+      WAREHOUSE_HOST: localhost
+      BACKOFFICE_HOST: localhost
+      DBT_PROFILES_DIR: dbt
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unpack the source files
+        run: python -m pipeline unpack
+
+      - name: Bootstrap through Feb 20 (full build + tests)
+        run: python -m pipeline bootstrap --through 2026-02-20
+
+      - name: Two daily incremental runs
+        run: |
+          python -m pipeline daily
+          python -m pipeline daily
+
+      - name: Incremental model matches a full rebuild
+        run: python -m scripts.check_incremental_matches_full
+
+      - name: Lint SQL
+        working-directory: dbt
+        run: sqlfluff lint models tests --format github-annotation-native
+        env:
+          DBT_PROFILES_DIR: .
+
+      - name: Pipeline health
+        run: python -m scripts.print_pipeline_health
