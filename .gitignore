@@ -1,0 +1,24 @@
+data/*
+!data/upstream.tar.xz
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+airflow/logs/
+.user.yml
+
+# power bi local cache
+*.pbix.bak
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

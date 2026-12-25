@@ -1,0 +1,9 @@
+dbt-core~=1.9.0
+dbt-postgres~=1.9.0
+sqlfluff~=3.4
+sqlfluff-templater-dbt~=3.4
+psycopg2-binary~=2.9
+pymysql~=1.1
+pyarrow>=19.0.1
+pandas>=2.2
+numpy>=1.26
