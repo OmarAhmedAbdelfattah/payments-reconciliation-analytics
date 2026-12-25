@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: stg_acquirer__settlement_lines
+    description: Acquirer settlement report lines, amounts converted from major to minor units. Duplicates are kept on purpose.
+    columns:
+      - name: settlement_line_id
+        data_tests: [unique, not_null]
+      - name: batch_id
+        data_tests: [not_null]
+      - name: record_type
+        data_tests:
+          - accepted_values:
+              values: [capture, refund, chargeback]

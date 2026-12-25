@@ -1,0 +1,5 @@
+account_code,account_name,account_type,pnl_line
+1200,Receivable from acquirer,asset,
+4000,MDR revenue,revenue,mdr_revenue
+5000,Acquirer processing cost,expense,processing_cost
+5100,Chargeback fees,expense,chargeback_fees

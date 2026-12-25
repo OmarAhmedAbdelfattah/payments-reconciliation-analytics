@@ -1,0 +1,52 @@
+name: payments_analytics
+version: "1.0.0"
+config-version: 2
+
+flags:
+  send_anonymous_usage_stats: false
+profile: payments_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # days after the transaction date before a missing settlement line is treated as a break
+  settlement_sla_days: 3
+  # tolerance in minor units when comparing amounts and fees
+  amount_tolerance_minor: 1
+  # the gateway can deliver events up to this many days late
+  late_arrival_window_days: 3
+  pipeline_run_id: "{{ env_var('PIPELINE_RUN_ID', 'manual') }}"
+
+on-run-start:
+  - "{{ create_audit_tables() }}"
+on-run-end:
+  - "{{ log_run_results(results) }}"
+
+seeds:
+  payments_analytics:
+    +schema: reference
+
+models:
+  payments_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +materialized: table
+      core:
+        +schema: core
+      finance:
+        +schema: finance
+      reconciliation:
+        +schema: reconciliation
+    observability:
+      +schema: observability
+      +materialized: view

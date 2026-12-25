@@ -1,0 +1,5 @@
+card_scheme,cost_bps,fixed_fee_minor,valid_from
+visa,140,30,2025-01-01
+mastercard,145,30,2025-01-01
+meeza,80,0,2025-01-01
+mada,70,0,2025-01-01

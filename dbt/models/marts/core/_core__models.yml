@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: fct_payment_events
+    description: >
+      One row per payment event with the pricing version that applied on the day, MDR revenue,
+      expected acquirer fee and USD amounts. Incremental on loaded_at.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: merchant_id
+        data_tests:
+          - relationships:
+              to: ref('dim_merchants')
+              field: merchant_id
+      - name: merchant_version_id
+        data_tests:
+          - relationships:
+              to: ref('dim_merchant_pricing_history')
+              field: merchant_version_id
+
+  - name: fct_payments
+    description: One row per payment with its final status and lifetime amounts.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              values: [captured, partially_refunded, refunded, charged_back, voided, authorized, declined, unknown]
+      - name: merchant_id
+        data_tests:
+          - relationships:
+              to: ref('dim_merchants')
+              field: merchant_id
+
+  - name: dim_merchants
+    description: Current state of each merchant plus first/last payment dates.
+    columns:
+      - name: merchant_id
+        data_tests: [unique, not_null]
+
+  - name: dim_merchant_pricing_history
+    description: Exposes the SCD2 pricing history for BI tools.
+    columns:
+      - name: merchant_version_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: Calendar 2025-2027 with regional weekend flags.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]

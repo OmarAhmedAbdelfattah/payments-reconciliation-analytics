@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_bank__statement_lines
+    description: Bank statement lines with the batch reference pulled out of the narrative where present.
+    columns:
+      - name: statement_line_id
+        data_tests: [unique, not_null]
+      - name: line_category
+        data_tests:
+          - accepted_values:
+              values: [acquirer_settlement, merchant_payout, bank_charges, other]

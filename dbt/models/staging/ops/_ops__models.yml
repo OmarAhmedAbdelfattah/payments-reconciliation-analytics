@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: stg_ops__ingestion_log
+    description: One row per load attempt from the ingestion scripts.
+    columns:
+      - name: load_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: [success, failed]
+  - name: stg_ops__dbt_node_results
+    description: Result of every model, seed and test in every dbt invocation.

@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_backoffice__merchants
+    description: Merchant rows from the back-office extracts, one row per merchant and updated_at.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [merchant_id, updated_at]
+    columns:
+      - name: merchant_id
+        data_tests: [not_null]
+      - name: mdr_bps
+        data_tests:
+          - expression_is_true:
+              expression: "mdr_bps between 50 and 400"
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: [active, suspended]

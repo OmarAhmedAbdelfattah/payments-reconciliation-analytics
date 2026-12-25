@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: obs_source_freshness
+    description: Hours since each source last loaded, against the SLA in the source_freshness_slas seed.
+    columns:
+      - name: source_name
+        data_tests: [unique]
+      - name: freshness_status
+        data_tests:
+          - accepted_values:
+              values: [ok, warn, error]
+  - name: obs_ingestion_volume
+    description: Rows per source and file date, flagged when far from the trailing 7-file average.
+  - name: obs_schema_changes
+    description: Columns or JSON fields that appeared after the first load of a source.
+  - name: obs_dbt_invocations
+    description: One row per dbt command with node and test counts and an overall status.
+  - name: obs_dbt_model_timings
+    description: Latest build duration per model vs its previous 10 builds.
+  - name: obs_dbt_test_results
+    description: Every test result from every run, latest flagged.
+  - name: obs_data_quality_daily
+    description: Re-delivery, late arrival and break rates per day.
+  - name: obs_pipeline_health
+    description: One row per health check (freshness, volume, transformation, reconciliation) for the status board.
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: [ok, warn, error]

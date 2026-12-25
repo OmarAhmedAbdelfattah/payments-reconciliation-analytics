@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_finance__gl_journal_lines
+    description: General ledger journal lines from the finance Parquet exports.
+    columns:
+      - name: journal_line_id
+        data_tests: [unique, not_null]
+      - name: account_code
+        data_tests:
+          - relationships:
+              to: ref('chart_of_accounts')
+              field: account_code

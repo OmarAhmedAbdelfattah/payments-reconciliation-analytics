@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_fx__rates
+    description: Published USD reference rates (business days only).
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [rate_date, currency]
+    columns:
+      - name: usd_per_unit
+        data_tests:
+          - expression_is_true:
+              expression: "usd_per_unit > 0"

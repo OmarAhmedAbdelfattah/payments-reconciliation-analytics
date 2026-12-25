@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int_merchants__pricing_history
+    description: SCD type 2 history of merchant pricing, risk level and status.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [merchant_id, valid_from]
+      - expression_is_true:
+          expression: "valid_to is null or valid_to > valid_from"
+    columns:
+      - name: merchant_version_id
+        data_tests: [unique, not_null]
+
+  - name: int_fx__daily_rates
+    description: Calendar-complete USD rates, last published rate carried over weekends.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [rate_date, currency]
+    columns:
+      - name: usd_per_unit
+        data_tests: [not_null]
+
+  - name: int_recon__settlement_matching
+    description: Every settleable payment event and every settlement line, matched on payment_id and record type.
+    columns:
+      - name: recon_id
+        data_tests: [unique, not_null]
+
+  - name: int_recon__batch_bank_matching
+    description: Settlement batches matched to bank credits, by batch reference first and by amount and date second.
+    columns:
+      - name: recon_id
+        data_tests: [unique, not_null]
+      - name: statement_line_id
+        description: Each bank credit can match at most one batch.
+        data_tests:
+          - unique

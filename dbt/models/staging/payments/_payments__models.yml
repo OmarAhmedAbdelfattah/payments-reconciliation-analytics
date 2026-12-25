@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_payments__events
+    description: >
+      Gateway webhook events parsed from jsonb, mapped to internal event types and
+      de-duplicated on event_id (first delivery wins).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [authorized, authorization_failed, captured, voided, refunded, chargeback]
+      - name: payment_id
+        data_tests: [not_null]
+      - name: merchant_id
+        data_tests: [not_null]
+      - name: amount_minor
+        data_tests:
+          - not_null
+          - expression_is_true:
+              expression: "amount_minor > 0"
+      - name: currency
+        data_tests:
+          - accepted_values:
+              values: [EGP, SAR, AED]
+      - name: arrival_lag_days
+        description: Days between the event and the file it arrived in. Above 0 means a late event.
+        data_tests:
+          - expression_is_true:
+              expression: "arrival_lag_days >= 0"

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: fct_settlement_recon
+    description: Transaction-level reconciliation between the payment platform and the acquirer settlement report.
+    columns:
+      - name: recon_id
+        data_tests: [unique, not_null]
+      - name: recon_status
+        data_tests:
+          - accepted_values:
+              values: [matched, pending_settlement, awaiting_event, missing_in_settlement, unexpected_in_settlement,
+                       duplicate_in_settlement, amount_mismatch, fee_mismatch]
+
+  - name: fct_batch_bank_recon
+    description: Settlement batch to bank deposit reconciliation.
+    columns:
+      - name: recon_id
+        data_tests: [unique, not_null]
+      - name: recon_status
+        data_tests:
+          - accepted_values:
+              values: [matched, pending_deposit, missing_deposit, short_deposit, over_deposit, unmatched_bank_credit]
+
+  - name: rpt_recon_daily_summary
+    description: Daily match rate and open breaks per currency.
+
+  - name: rpt_acquirer_overbilling
+    description: Fees charged above contract by week, scheme and currency, ready to raise as a claim.

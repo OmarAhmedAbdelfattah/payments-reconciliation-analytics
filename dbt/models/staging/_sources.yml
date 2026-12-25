@@ -1,0 +1,55 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Landing tables loaded by ingestion/load_raw.py. All columns arrive as text.
+    loaded_at_field: _loaded_at::timestamptz
+    freshness:
+      warn_after: {count: 26, period: hour}
+      error_after: {count: 48, period: hour}
+    tables:
+      - name: payment_events
+        description: >
+          Gateway webhook events loaded from daily JSON lines files. The full document is kept
+          in `payload` (jsonb). Files can contain re-sent events and events from earlier days.
+        columns:
+          - name: event_id
+            data_tests: [not_null]
+      - name: backoffice_merchants
+        description: >
+          Incremental extracts of the merchant table from the back-office MySQL database,
+          watermarked on updated_at. The same row can appear in two extracts.
+      - name: acquirer_settlement_lines
+        description: Daily settlement report from the acquiring bank, amounts in major units.
+        freshness:
+          warn_after: {count: 30, period: hour}
+          error_after: {count: 54, period: hour}
+      - name: bank_statement_lines
+        description: Statement lines from the settlement bank accounts.
+        freshness:
+          warn_after: {count: 30, period: hour}
+          error_after: {count: 54, period: hour}
+      - name: gl_journal_lines
+        description: Journal lines posted by the finance payments sub-ledger, loaded from daily Parquet exports.
+        freshness:
+          warn_after: {count: 30, period: hour}
+          error_after: {count: 72, period: hour}
+      - name: fx_rates
+        description: Central bank USD reference rates, business days only.
+        freshness:
+          warn_after: {count: 74, period: hour}
+          error_after: {count: 98, period: hour}
+      - name: ingestion_log
+        description: One row per load attempt written by the ingestion scripts.
+        freshness: null
+      - name: schema_registry
+        description: Every column or JSON field seen per source, with the file it first appeared in.
+        freshness: null
+
+  - name: audit
+    schema: audit
+    description: Run metadata written by the on-run-end hook (macros/audit.sql).
+    tables:
+      - name: dbt_invocations
+      - name: dbt_node_results

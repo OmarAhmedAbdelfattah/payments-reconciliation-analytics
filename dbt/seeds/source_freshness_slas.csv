@@ -1,0 +1,7 @@
+source_name,raw_table,expected_frequency,warn_after_hours,error_after_hours,owner
+payments,payment_events,daily,26,48,payments-platform
+backoffice,backoffice_merchants,daily,26,48,merchant-ops
+acquirer,acquirer_settlement_lines,daily,30,54,finance-ops
+bank,bank_statement_lines,daily,30,54,treasury
+finance,gl_journal_lines,daily,30,72,finance
+fx,fx_rates,business_days,74,98,treasury

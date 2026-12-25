@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_merchant_daily_revenue
+    description: Merchant x day x currency volumes, MDR revenue, acquirer costs and net revenue.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [merchant_id, revenue_date, currency]
+
+  - name: rpt_merchant_unit_economics_monthly
+    description: Monthly take rate, margin, decline, refund and chargeback rates per merchant.
+    data_tests:
+      - unique_combination_of_columns:
+          columns: [merchant_id, revenue_month, currency]
+
+  - name: rpt_gl_tieout_daily
+    description: Sub-ledger vs general ledger per business date, currency and P&L account.
+    columns:
+      - name: tieout_status
+        data_tests:
+          - accepted_values:
+              values: [tied, not_yet_posted, provisional, missing_in_gl, duplicate_posting, over_posted, under_posted]
+
+  - name: rpt_gl_tieout_monthly
+    description: Month-end tie-out by accounting period; catches postings booked to the wrong period.

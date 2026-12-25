@@ -1,0 +1,41 @@
+version: 2
+
+seeds:
+  - name: acquirer_fee_contract
+    description: Contracted processing cost per card scheme with the acquiring bank.
+    config:
+      column_types:
+        cost_bps: integer
+        fixed_fee_minor: integer
+        valid_from: date
+    columns:
+      - name: card_scheme
+        data_tests: [unique, not_null]
+
+  - name: acquirer_chargeback_fees
+    description: Fixed fee the acquirer charges per chargeback, in minor units.
+    config:
+      column_types:
+        chargeback_fee_minor: integer
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]
+
+  - name: chart_of_accounts
+    description: GL accounts used by the payments sub-ledger.
+    config:
+      column_types:
+        account_code: text
+    columns:
+      - name: account_code
+        data_tests: [unique, not_null]
+
+  - name: source_freshness_slas
+    description: Freshness expectations per source, used by the observability models.
+    config:
+      column_types:
+        warn_after_hours: integer
+        error_after_hours: integer
+    columns:
+      - name: source_name
+        data_tests: [unique, not_null]
